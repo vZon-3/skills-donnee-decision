@@ -118,7 +118,7 @@ function grille(cellules) {
 }
 
 // ---------- 4. Analyse ----------
-function analyser(chemin, caAttendu) {
+function analyser(chemin, caAttendu, conservations = [183, 730]) {
   const feuilles = lireClasseur(chemin);
   const alertes = [];
   const out = { fichier: basename(chemin), feuilles: Object.keys(feuilles), alertes };
@@ -216,9 +216,12 @@ function analyser(chemin, caAttendu) {
       abonnesNewsletter: S.nl, partNewsletter: r1(pct(S.nl, S.n)),
       canaux: Object.fromEntries(Object.entries(S.canaux).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, { n: v, part: r1(pct(v, S.n)) }])),
       rfm: { R: r2(moy(S.sR)), F: r2(moy(S.sF)), M: r2(moy(S.sM)) },
+      inactifsAuDela: Object.fromEntries(conservations.map((j) => [j, { n: S.rec.filter((x) => x > j).length, part: r1(pct(S.rec.filter((x) => x > j).length, S.rec.length)) }])),
       source: `${fC}!${cols.segment}${lEntete + 1}:${cols.segment}${lignes.at(-1)} (filtre segment = « ${seg} »)`,
     }));
     out.totalClients = total;
+    out.conservations = conservations;
+    out.colonneRecence = cols.recence ? `${fC}!${cols.recence}${lEntete + 1}:${cols.recence}${lignes.at(-1)}` : null;
     out.ca12mEstimeTotal = Math.round(caTotal12m);
   }
 
@@ -337,6 +340,48 @@ function analyser(chemin, caAttendu) {
   return out;
 }
 
+// ---------- 4d. Comparaison avec un autre classeur (concurrent de même profil, ou trimestre précédent) ----------
+// Achats = visiteurs × produit des taux de passage jusqu'à l'achat. L'écart d'achats se décompose
+// en logarithme : ln(achats A / achats B) = ln(visiteurs A / B) + somme des ln(taux A / taux B).
+function comparer(a, b) {
+  const res = [];
+  if (!a.entonnoir || !b.entonnoir) return res;
+  const iAch = (o) => o.entonnoir.etapes.findIndex((e) => norm(e.etape).startsWith('achat'));
+  for (const s of Object.keys(a.entonnoir.etapes[0]?.valeurs || {})) {
+    if (norm(s) === 'total') continue;
+    const va = a.entonnoir.etapes[0].valeurs[s], vb = b.entonnoir.etapes[0]?.valeurs[s];
+    const achA = a.entonnoir.etapes[iAch(a)]?.valeurs[s], achB = b.entonnoir.etapes[iAch(b)]?.valeurs[s];
+    if (!vb || !achA || !achB) continue;
+    const trouveB = (t) => b.entonnoir.taux.find((x) => norm(x.de) === norm(t.de) && norm(x.vers) === norm(t.vers))?.valeurs[s];
+    const contrib = [{ facteur: 'Portée (visiteurs)', portee: true, a: va.v, b: vb.v, refA: va.ref, refB: vb.ref, ln: Math.log(va.v / vb.v) }];
+    for (const t of a.entonnoir.taux.slice(0, iAch(a))) {
+      const k = a.entonnoir.taux.indexOf(t) + 1, ea = a.entonnoir.etapes, eb = b.entonnoir.etapes;
+      const brutA = ea[k].valeurs[s].v / ea[k - 1].valeurs[s].v, brutB = eb[k]?.valeurs[s] && eb[k].valeurs[s].v / eb[k - 1].valeurs[s].v;
+      const tb = trouveB(t);
+      if (tb) contrib.push({ facteur: `Conversion ${t.de} → ${t.vers}`, a: t.valeurs[s].taux, b: tb.taux, refA: t.valeurs[s].calcul, refB: tb.calcul, ln: Math.log(brutA / brutB) }); // taux bruts, pas arrondis
+    }
+    const lnTot = Math.log(achA.v / achB.v);
+    for (const c of contrib) c.partEcart = Math.abs(lnTot) > 1e-9 ? r1((100 * c.ln) / lnTot) : null;
+    const apresAchat = a.entonnoir.taux.slice(iAch(a)).map((t) => { const tb = trouveB(t); return tb ? { passage: `${t.de} → ${t.vers}`, a: t.valeurs[s].taux, b: tb.taux } : null; }).filter(Boolean);
+    res.push({ segment: s, achatsA: achA.v, achatsB: achB.v, ecartAchatsPct: r1(pct(achA.v - achB.v, achB.v)), contrib, apresAchat });
+  }
+  return res;
+}
+
+function renduComparaison(a, b, comp) {
+  const L = ['', `## 6. Comparaison : ${a.fichier} (A) face à ${b.fichier} (B)`, ''];
+  L.push("Achats = visiteurs × taux de passage successifs. L'écart d'achats se décompose donc en un effet de **portée** (A attire plus ou moins de visiteurs) et des effets de **conversion** (A transforme mieux ou moins bien). La colonne « part de l'écart » répartit l'écart en logarithme : la somme fait 100 %, une part négative joue en sens inverse de l'écart total.", '');
+  for (const c of comp) {
+    L.push(`### ${c.segment} : ${c.achatsA} achats pour A contre ${c.achatsB} pour B (${c.ecartAchatsPct > 0 ? '+' : ''}${fr(c.ecartAchatsPct)} %)`, '');
+    L.push("| Facteur | A | B | Part de l'écart d'achats |", '|---|---:|---:|---:|');
+    for (const f of c.contrib) L.push(`| ${f.facteur} | ${f.portee ? fr0(f.a) : fr(f.a) + ' %'} (${f.refA}) | ${f.portee ? fr0(f.b) : fr(f.b) + ' %'} (${f.refB}) | ${f.partEcart === null ? 'écart nul' : fr(f.partEcart) + ' %'} |`);
+    if (c.apresAchat.length) L.push('', "Après l'achat (hors décomposition) : " + c.apresAchat.map((r) => `${r.passage} ${fr(r.a)} % contre ${fr(r.b)} %`).join(' ; ') + '.');
+    const dom = [...c.contrib].sort((x, y) => Math.abs(y.ln) - Math.abs(x.ln))[0];
+    L.push('', `Facteur qui pèse le plus : **${dom.facteur}** (${dom.a > dom.b ? 'en faveur de A' : 'en faveur de B'}). Lecture (hypothèse) : ${dom.portee ? "l'écart vient surtout de l'acquisition ; une option qui agit sur la conversion ne le comblera pas seule." : "l'écart vient surtout de la conversion ; attirer plus de visiteurs ne suffira pas."}`, '');
+  }
+  return L.join('\n');
+}
+
 // ---------- 5. Rendu Markdown ----------
 function rendu(o) {
   const L = [];
@@ -360,6 +405,12 @@ function rendu(o) {
     L.push(`| Segment | ${canaux.join(' | ')} |`, `|---|${canaux.map(() => '---:').join('|')}|`);
     for (const s of o.segments) L.push(`| ${s.segment} | ${canaux.map((c) => (s.canaux[c] ? fr(s.canaux[c].part) : '0')).join(' | ')} |`);
     L.push('', 'Sources : ' + o.segments.map((s) => s.source).join(' ; ') + '.');
+    L.push('', '### Récence et durée de conservation des données', '');
+    L.push(`Part des clients dont le dernier achat est plus ancien qu'une durée de conservation donnée (${o.colonneRecence}). Si la politique de données efface l'historique après N jours, ces clients reviennent sans historique : une option qui personnalise « selon son historique » ne les touche plus.`, '');
+    L.push(`| Segment | ${o.conservations.map((j) => `inactifs depuis plus de ${j} j`).join(' | ')} |`, `|---|${o.conservations.map(() => '---:').join('|')}|`);
+    for (const s of o.segments) L.push(`| ${s.segment} | ${o.conservations.map((j) => `${fr(s.inactifsAuDela[j].part)} % (${s.inactifsAuDela[j].n})`).join(' | ')} |`);
+    L.push('', "Lecture : si cette part est forte pour le segment cœur, écrire le conflit entre la durée de conservation choisie et l'usage de l'historique, et dire comment l'équipe le traite (données déclarées par le client, durée plus longue justifiée, ou renoncement à l'option).");
+
   }
   if (o.entonnoir) {
     const segs = Object.keys(o.entonnoir.taux[0]?.valeurs || {});
@@ -384,11 +435,16 @@ function rendu(o) {
 
 // ---------- 6. CLI ----------
 const args = process.argv.slice(2);
-const fichier = args.find((a) => !a.startsWith('--') && !/^\d+$/.test(a));
-if (!fichier) { console.error('Usage : node analyse-classeur.mjs <fichier.xlsx> [--json] [--ca-attendu 100000]'); process.exit(1); }
-const iCa = args.indexOf('--ca-attendu');
-const caAttendu = iCa >= 0 ? +args[iCa + 1] : 100000;
+const avecValeur = ['--ca-attendu', '--comparer', '--conservation-jours'];
+const valeur = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : undefined; };
+const fichier = args.find((a, i) => !a.startsWith('--') && !avecValeur.includes(args[i - 1]));
+if (!fichier) { console.error('Usage : node analyse-classeur.mjs <fichier.xlsx> [--json] [--ca-attendu 100000] [--comparer autre.xlsx] [--conservation-jours 183,730]'); process.exit(1); }
+const caAttendu = valeur('--ca-attendu') ? +valeur('--ca-attendu') : 100000;
+const conservations = (valeur('--conservation-jours') ?? '183,730').split(',').map(Number).filter((x) => x > 0);
 try {
-  const o = analyser(fichier, caAttendu);
-  console.log(args.includes('--json') ? JSON.stringify(o, null, 2) : rendu(o));
+  const o = analyser(fichier, caAttendu, conservations);
+  const fB = valeur('--comparer');
+  let b = null;
+  if (fB) { b = analyser(fB, caAttendu, conservations); o.comparaison = { avec: b.fichier, segments: comparer(o, b) }; }
+  console.log(args.includes('--json') ? JSON.stringify(o, null, 2) : rendu(o) + (b ? renduComparaison(o, b, o.comparaison.segments) : ''));
 } catch (e) { console.error('Erreur : ' + e.message); process.exit(2); }

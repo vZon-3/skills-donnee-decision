@@ -41,6 +41,21 @@ Pour chaque principe, se mettre à la place du segment et répondre à sa questi
 5. **Cas particulier de la politique de données** : dans la fiche 1, elle se note à part, sur deux principes seulement (transparence et contrôle). Rappeler la hiérarchie du cours : données partagées > cédées > captées.
 6. **Proposer le garde-fou** qui ferait remonter la cellule la plus basse, et dire de combien la note bougerait selon vous (hypothèse).
 
+## Quatre règles qui évitent les reproches les plus fréquents
+
+1. **Le recours humain des automatisations dépend du service client retenu.** Ne pas mettre NA par défaut sur les recommandations, la relance, le prix ou le réachat : la question « puis-je parler à une personne si cela se passe mal ? » s'y pose (contester un prix, demander « comment le saviez-vous ? »). Noter selon l'option de service client choisie dans la même matrice : chatbot seul → 1 ; un humain aux horaires de bureau → recours réel mais borné, autour de 3 (moins pour un segment qui achète le soir, hypothèse à déclarer) ; humains plus disponibles → 4 ou 5. C'est ce qui relie les lignes de la matrice entre elles. Un NA reste possible quand il s'argumente en une phrase.
+2. **Un garde-fou ne fait monter que les principes qu'il touche.** L'énoncé dit qu'un garde-fou laisse au client « de la transparence ou du contrôle ». Faire la correspondance avant de changer une note :
+
+   | Garde-fou type | Principes qui peuvent monter | Principes qui ne bougent pas |
+   |---|---|---|
+   | expliquer la suggestion, expliquer le but | explication, transparence | contrôle, ouverture, recours humain |
+   | une seule relance | contrôle (moins d'insistance), au plus d'un point | explication, ouverture |
+   | le client choisit la fréquence | contrôle | ouverture, recours humain |
+
+   Une moyenne qui franchit le seuil de 3 grâce à un principe que le garde-fou ne touche pas est une note gonflée : le correcteur la repère.
+3. **Un second segment servi = une seconde matrice** (énoncé, « Lire la matrice »). Si une option est justifiée dans la grille par un autre segment que la cible, la ligne de matrice de ce segment doit exister. Sinon la fiche de décision cite une ligne qui n'existe pas. Garder **une seule matrice par segment** : les mêmes notes dans tous les livrables.
+4. **Toute cellule à 1 ou 2 sur une option retenue se justifie par écrit**, même si la moyenne dépasse 3 : « Cellule <principe> = 2 : <ce qui reste faible>. Nous gardons l'option parce que <gain attendu, segment, seuil>. Garde-fou impossible ou insuffisant parce que <...>. »
+
 ## Format de sortie
 
 ```markdown

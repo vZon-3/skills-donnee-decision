@@ -18,6 +18,10 @@ La grille se remplit **après la matrice du risque** et **avant la fiche de déc
 
 **Hypothèse de calcul à afficher** : une option à coût C choisie au trimestre t coûte C à chacun des trimestres t à 4, soit C × (5 − t) sur la partie. Le garde-fou est supposé récurrent comme l'option. Si le professeur dit autre chose, changer ce seul paramètre.
 
+**Poids d'une option au classement** : la valeur de clientèle est la marge d'un trimestre de plus. Une option prise au T1 pèse donc environ **5 fois son coût trimestriel** (4 trimestres de coût + 1 trimestre de valeur de clientèle), une option prise au T3 environ 3 fois. Le script l'affiche (`--valeur-clientele non` pour l'enlever).
+
+**Ne pas compter deux fois l'enveloppe non dépensée.** Marge = CA − coûts : ne pas acheter une option garde déjà l'argent dans la marge. Si le professeur verse en plus l'enveloppe non dépensée comme bonus, c'est une règle distincte à confirmer. Dans les deux cas, on ne l'ajoute jamais une seconde fois par-dessus l'économie de coût.
+
 ## Étape 1 : décrire le menu du trimestre
 
 Écrire le menu en JSON (modèle complet du T1 : `references/menu-exemple-T1.json`, recopié de l'énoncé, p. 5) :
@@ -63,9 +67,31 @@ Pour chaque ligne :
 - **Moyenne de la matrice** : reprendre la moyenne de ligne. **Une moyenne sous 3 se justifie par écrit.**
 - **Règle de poids** (énoncé) : une option qui fait fuir un segment pèse lourd si ce segment est le cœur de la clientèle ; la retenir seulement si ce qu'elle rapporte ailleurs compense la confiance perdue.
 
-## Étape 4 : retenir 2 ou 3 portefeuilles structurellement différents
+## Étape 4 : les seuils de rentabilité, à la place des « gains possibles »
 
-Pas trois variantes du même. Pour chacun : coût du trimestre, coût jusqu'à la fin, logique par segment, garde-fous, **seuil de rentabilité** (« l'option doit rapporter au moins X € de CA par trimestre pour couvrir son coût récurrent »), et **ce qui le ferait tomber** (hypothèse réfutable, scénario défavorable, comportement d'un concurrent au même profil).
+Pour chaque option (et chaque surcoût d'une option obligatoire face à la moins chère) :
+
+**Seuil = coût trimestriel / panier moyen du segment visé = nombre d'achats en plus, par trimestre, pour que l'option se paie.**
+
+```bash
+node scripts/portefeuilles.mjs menu.json --paniers "Segment A=50,Segment B=25"
+```
+
+Exemple fictif : une option à 1 100 € par trimestre, sur un segment au panier de 50 €, doit provoquer 22 achats **incrémentaux** par trimestre ; sur un segment au panier de 25 €, 44. Écrire ce seuil dans la colonne « segments qui y gagnent ». Il rend la discussion vérifiable : au rapport du trimestre suivant, a-t-on vu ces achats en plus ?
+
+- **Achats incrémentaux, pas attribués** : seulement ceux qui n'auraient pas eu lieu sans l'option (voir la leçon du groupe témoin dans le skill `aarrr-pression-marketing`).
+- **Les paniers abandonnés sont une valeur faciale.** « N paniers abandonnés × panier moyen » n'est pas du CA récupérable : le seuil se compare à une petite fraction de ces paniers, et seulement à ceux qui ne seraient pas revenus seuls.
+- Le panier moyen se lit dans la synthèse par segment (cellule à citer).
+
+## Étape 5 : retenir 2 ou 3 portefeuilles structurellement différents
+
+Pas trois variantes du même. Pour chacun : coût du trimestre, coût jusqu'à la fin, poids au classement, logique par segment, garde-fous, seuils de rentabilité.
+
+**Pour chaque option retenue, écrire deux phrases** (sinon la ligne de la grille ne se défend pas) :
+
+| Option retenue | Hypothèse réfutable (« fausse si… », avec l'indicateur et la cellule à surveiller au prochain rapport) | Scénario défavorable (ce qui se passe si l'hypothèse tombe, y compris si un concurrent au même profil fait le même choix) |
+|---|---|---|
+| ex. option X | « Fausse si le taux de passage visé ne dépasse pas son niveau de départ (onglet Entonnoir, cellule du segment) au prochain rapport. » | « Le concurrent du même profil prend la même option ; l'effet est partagé et nous payons le coût sans atteindre le seuil. » |
 
 ## Garde-fous de raisonnement
 

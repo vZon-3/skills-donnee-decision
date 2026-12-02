@@ -6,9 +6,9 @@ Le cours le dit : analyser les données d'abord, l'IA ensuite, et ne jamais lui 
 
 | Skill | Ce qu'il fait | Outil fourni |
 |---|---|---|
-| [`fichier-clients-simulation`](fichier-clients-simulation/SKILL.md) | Lit un classeur de départ ou de trimestre (onglets Clients, Entonnoir, Synthèse par segment) : contrôle qualité, effectifs, RFM, confiance, canaux, newsletter, taux AARRR, écarts, avec les cellules citées. | `scripts/analyse-classeur.mjs` (node, sans dépendance) |
-| [`matrice-risque-personnalisation`](matrice-risque-personnalisation/SKILL.md) | Note une option selon les cinq principes (transparence, contrôle, explication, ouverture, recours humain) pour un segment, calcule la moyenne sans NA, applique la règle de lecture, relie chaque note aux trois freins et au RGPD, à l'AI Act et au DSA. | `scripts/moyenne-matrice.mjs`, barème et repères juridiques |
-| [`grille-options-trimestre`](grille-options-trimestre/SKILL.md) | Remplit la grille d'analyse des options, énumère et filtre les portefeuilles légaux, calcule enveloppe, non-dépensé et coût récurrent jusqu'à la fin. | `scripts/portefeuilles.mjs`, menu du T1 en JSON |
+| [`fichier-clients-simulation`](fichier-clients-simulation/SKILL.md) | Lit un classeur de départ ou de trimestre (onglets Clients, Entonnoir, Synthèse par segment) : contrôle qualité, effectifs, RFM, confiance, canaux, newsletter, taux AARRR, écarts, avec les cellules citées. Compare avec un concurrent (portée ou conversion) et repère les clients inactifs au-delà d'une durée de conservation. | `scripts/analyse-classeur.mjs` (node, sans dépendance) |
+| [`matrice-risque-personnalisation`](matrice-risque-personnalisation/SKILL.md) | Note une option selon les cinq principes (transparence, contrôle, explication, ouverture, recours humain) pour un segment, calcule la moyenne sans NA, applique la règle de lecture, relie chaque note aux trois freins et au RGPD, à l'AI Act et au DSA. Règles sur le recours humain, les garde-fous et le second segment. | `scripts/moyenne-matrice.mjs`, barème et repères juridiques |
+| [`grille-options-trimestre`](grille-options-trimestre/SKILL.md) | Remplit la grille d'analyse des options, énumère et filtre les portefeuilles légaux, calcule enveloppe, non-dépensé, coût récurrent, poids au classement et seuils de rentabilité en achats. | `scripts/portefeuilles.mjs`, menu du T1 en JSON |
 | [`aarrr-pression-marketing`](aarrr-pression-marketing/SKILL.md) | Diagnostic de l'entonnoir et de la pression marketing (T2, T3) : taux de passage, étape la plus faible, lien option → étape, plafond de contacts, effet incrémental face au CA attribué. | — |
 | [`journal-prompts-simulation`](journal-prompts-simulation/SKILL.md) | Documente chaque prompt au format demandé (prompt, réponse, gardé, modifié, rejeté, pourquoi), en version courte et en version technique. | gabarits Markdown et tableur |
 
@@ -62,7 +62,8 @@ L'emplacement peut varier selon la version de Codex : vérifier sa documentation
 ```bash
 node fichier-clients-simulation/scripts/analyse-classeur.mjs "MON-EQUIPE-situation-de-depart.xlsx"
 node matrice-risque-personnalisation/scripts/moyenne-matrice.mjs "Relance du panier" 4 2 NA 3 3
-node grille-options-trimestre/scripts/portefeuilles.mjs grille-options-trimestre/references/menu-exemple-T1.json --top 10
+node grille-options-trimestre/scripts/portefeuilles.mjs grille-options-trimestre/references/menu-exemple-T1.json --top 10 --paniers "Segment A=50,Segment B=25"
+node fichier-clients-simulation/scripts/analyse-classeur.mjs "NOTRE-fichier.xlsx" --comparer "CONCURRENT-fichier.xlsx"
 ```
 
 Dans Claude Code ou Codex, il suffit souvent de demander : « Diagnostique notre fichier de départ », « Remplis la matrice pour la relance de panier, du point de vue de tel segment », « Liste les portefeuilles qui tiennent dans l'enveloppe sans prix dynamique », « Ajoute ce prompt au journal ».

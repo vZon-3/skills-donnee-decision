@@ -14,6 +14,8 @@ Le cours le répète : **analyser les données d'abord, utiliser l'IA ensuite**.
 node scripts/analyse-classeur.mjs "<chemin>/MON-EQUIPE-situation-de-depart.xlsx"
 node scripts/analyse-classeur.mjs "<fichier>.xlsx" --json          # pour un autre outil
 node scripts/analyse-classeur.mjs "<fichier>.xlsx" --ca-attendu 100000
+node scripts/analyse-classeur.mjs "<le-notre>.xlsx" --comparer "<concurrent-meme-profil>.xlsx"
+node scripts/analyse-classeur.mjs "<fichier>.xlsx" --conservation-jours 180,730   # durées de conservation à tester
 ```
 
 - Node 18 ou plus, **aucune dépendance** : le .xlsx est dézippé avec `zlib` et le XML lu directement. Fonctionne sous Windows, macOS et Linux, dans Claude Code comme dans Codex.
@@ -36,6 +38,8 @@ Sans node : ouvrir le classeur dans un tableur et reproduire les calculs de l'é
 3. **Profil par segment**, depuis l'onglet Clients : effectif et part, récence moyenne, commandes sur 12 mois, panier moyen, CA 12 mois estimé (commandes × panier), confiance moyenne et part sous 50, abonnés newsletter, canaux d'arrivée, scores RFM moyens (quintiles sur tout le fichier, 5 = meilleur).
 4. **Entonnoir AARRR** : taux de passage recalculés avec la formule (ex. `C7/C6`) ; recommandations rapportées aux achats, comme dans le fichier ; étape la plus faible de chaque segment par rapport à la moyenne des autres segments.
 5. **Synthèse par segment** : part de marché, confiance, CA, achats et panier avec leur cellule.
+6. **Récence et durée de conservation** : part des clients de chaque segment inactifs depuis plus de N jours (par défaut 183 et 730, soit 6 mois et 2 ans ; réglable avec `--conservation-jours`).
+7. **Comparaison avec un autre classeur** (`--comparer`) : pour chaque segment, l'écart d'achats est décomposé entre la **portée** (visiteurs) et chaque **taux de conversion** jusqu'à l'achat, avec la part de l'écart due à chacun.
 
 ## Étape 3 : interpréter, en séparant les statuts
 
@@ -53,8 +57,9 @@ Questions à se poser, dans cet ordre :
 1. **Quel est le segment cœur ?** Effectif, part du CA, part de marché. C'est la cible de la matrice du risque.
 2. **Quelle est son étape AARRR la plus faible ?** C'est là qu'une option peut rapporter ; une étape déjà forte rapporte peu à améliorer.
 3. **Par quel canal arrive-t-il ? Est-il abonné à la newsletter ?** Une option e-mail ne touche que les abonnés ; une publicité Instagram touche surtout les segments arrivés par Instagram.
-4. **Que révèle la comparaison avec les concurrents ?** Lancer le script sur leurs fichiers : un concurrent au même profil vise le même segment, et le cours prévient que prendre les mêmes décisions revient à se partager les mêmes clients.
-5. **Que dit l'écart avec l'énoncé ?** Un CA total à quelques centaines d'euros de 100 000 € vient sans doute d'arrondis ; un écart de plus de 1 % mérite une question au professeur.
+4. **Que révèle la comparaison avec les concurrents ?** Lancer le script avec `--comparer` sur le fichier d'un concurrent au même profil : il vise le même segment, et le cours prévient que prendre les mêmes décisions revient à se partager les mêmes clients. **Séparer la portée de la conversion** : si l'écart d'achats vient surtout des visiteurs, le retard est un retard d'acquisition, et une option de conversion ne le comblera pas ; s'il vient d'un taux, c'est l'inverse. Un taux identique chez tous les vendeurs d'un segment est un trait du segment, pas un avantage ou un retard de l'équipe.
+5. **La durée de conservation des données est-elle compatible avec la récence du segment ?** Si une part importante du segment cœur n'a pas acheté depuis plus longtemps que la durée de conservation envisagée, son historique sera effacé avant son prochain achat. Toute option « selon son historique » (recommandations, réachat, prix) perd alors sa matière pour ces clients. Écrire ce conflit dans la grille et dire comment l'équipe le traite : données que le client déclare lui-même, durée plus longue justifiée, ou renoncement.
+6. **Que dit l'écart avec l'énoncé ?** Un CA total à quelques centaines d'euros de 100 000 € vient sans doute d'arrondis ; un écart de plus de 1 % mérite une question au professeur.
 
 ## Pièges
 
@@ -66,4 +71,8 @@ Questions à se poser, dans cet ordre :
 
 ## Comparer deux trimestres
 
-Lancer le script sur chaque fichier avec `--json`, puis comparer segment par segment : effectif, confiance, part de marché, taux de passage. Toute variation se cite avec les deux cellules (`T1!C5` → `T2!C5`).
+Lancer `--comparer` avec le fichier du trimestre précédent pour la décomposition portée / conversion, et `--json` sur chaque fichier pour comparer segment par segment : effectif, confiance, part de marché, taux de passage. Toute variation se cite avec les deux cellules (`T1!C5` → `T2!C5`).
+
+## Lire la décomposition portée / conversion
+
+Achats = visiteurs × taux de passage successifs, donc ln(achats A / achats B) = ln(visiteurs A / B) + somme des ln(taux A / taux B). La colonne « part de l'écart » répartit l'écart total entre ces termes ; la somme fait 100 %. Quand l'écart total est petit, les parts peuvent dépasser 100 % ou être négatives : deux facteurs se compensent. Exemple fictif : A a 5 % de visiteurs en moins mais convertit 3 % mieux de la fiche au panier ; l'écart d'achats vient de la portée, et la conversion le réduit.
