@@ -1,0 +1,32 @@
+{
+  "source": "Énoncé « De la donnée à la décision », p. 5 (menu du premier trimestre) et p. 4 (enveloppes). Recopié tel quel, à vérifier sur votre exemplaire.",
+  "trimestre": 1,
+  "trimestresTotal": 4,
+  "enveloppe": 10000,
+  "decisionsPassees": 0,
+  "facultatives": [
+    { "nom": "Recommandations personnalisées", "cout": 2000, "gardeFou": { "nom": "expliquer la suggestion", "cout": 300 } },
+    { "nom": "Relance du panier abandonné", "cout": 1000, "gardeFou": { "nom": "une seule relance", "cout": 100 } },
+    { "nom": "Prix dynamique individuel", "cout": 2500, "gardeFou": { "nom": "expliquer le but", "cout": 500 } },
+    { "nom": "E-mail de réachat", "cout": 1000, "gardeFou": { "nom": "il choisit la fréquence", "cout": 100 } }
+  ],
+  "obligatoires": [
+    { "decision": "Service client", "options": [
+      { "nom": "Un conseiller, aux horaires de bureau", "cout": 1500 },
+      { "nom": "Deux conseillers, plus de disponibilité", "cout": 5000 },
+      { "nom": "Un conseiller aidé par l'IA générative, qui relit et valide", "cout": 3000 },
+      { "nom": "Chatbot génératif seul, jour et nuit, sans humain", "cout": 1000 }
+    ] },
+    { "decision": "Publicité sur Instagram", "options": [
+      { "nom": "Contenus publiés sur votre compte, sans publicité payante", "cout": 500 },
+      { "nom": "Ciblage large : les adultes intéressés par la décoration", "cout": 2000 },
+      { "nom": "Profils ressemblants à vos clients actuels", "cout": 3000 },
+      { "nom": "Centres d'intérêt intimes : santé, bien-être, vie familiale", "cout": 3500 }
+    ] },
+    { "decision": "Politique de données", "options": [
+      { "nom": "Cases pré-cochées, données gardées 2 ans", "cout": 300 },
+      { "nom": "Consentement explicite, données gardées 6 mois", "cout": 800 },
+      { "nom": "Collecte maximale : cookies tiers et données achetées, gardées sans limite", "cout": 1200 }
+    ] }
+  ]
+}
