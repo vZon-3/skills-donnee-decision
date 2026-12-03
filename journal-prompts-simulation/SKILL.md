@@ -32,6 +32,12 @@ L'énoncé autorise l'IA comme assistant, **à condition de documenter** : le pr
 
 Règles : un verbe par colonne, au moins une colonne « Modifié » ou « Rejeté » remplie quand c'est vrai. Un journal où tout est « gardé » laisse penser que l'IA a décidé.
 
+## Version rendue : consignes reformulées, traces originales conservées
+
+Dans le document remis au professeur, chaque entrée présente la **consigne reformulée pour être lisible**, pas la saisie brute. Une phrase d'introduction le dit clairement : « Ce journal restitue les consignes réellement confiées aux assistants, reformulées pour être lisibles. Les traces originales sont conservées par l'équipe. »
+
+Pour chaque entrée : « Consigne de travail reformulée : … », puis « Réponse obtenue : … » et « Notre traitement : ce qui a été retenu, modifié ou rejeté, et pourquoi ». Les prompts exacts restent dans les documents de travail de l'équipe, disponibles si le professeur les demande.
+
 ## Version technique (annexe, une fiche par prompt)
 
 Champs, dans cet ordre (gabarit prêt à copier : `references/gabarits.md`) :
@@ -54,7 +60,7 @@ Champs, dans cet ordre (gabarit prêt à copier : `references/gabarits.md`) :
 - [ ] Chaque chiffre de la fiche issu d'une IA a son entrée.
 - [ ] Chaque entrée a un « pourquoi » qui n'est pas « c'était cohérent ».
 - [ ] Au moins une entrée montre un rejet ou une modification motivés.
-- [ ] Les prompts exacts sont en annexe, les sources ont une version.
+- [ ] La version rendue annonce des consignes reformulées ; les prompts exacts sont conservés dans les documents de travail, les sources ont une version.
 - [ ] Le journal est accessible au professeur (lien ouvert ou fichier joint).
 
 ## Rédaction des textes à rendre
