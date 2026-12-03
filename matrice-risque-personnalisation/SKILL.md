@@ -97,3 +97,7 @@ Le script rend la moyenne sans NA, le niveau de risque et les cellules à 1 ou 2
 ## Références
 
 - `references/bareme-et-reperes.md` : barème par principe (que vaut un 1, un 3, un 5), lien avec les trois freins, repères RGPD, AI Act, DSA et droit de la consommation, pièges fréquents par type d'option.
+
+## Rédaction des textes à rendre
+
+Pas de tiret long dans les textes destinés au professeur. Utiliser les deux-points pour annoncer (« Portefeuille A : 5 000 € »), la virgule pour enchaîner (« avec garde-fou, soit 2 300 € ») et les parenthèses pour une incise. Le demi-tiret reste admis pour un intervalle (T1–T4).

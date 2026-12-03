@@ -67,25 +67,27 @@ Pour chaque ligne :
 - **Moyenne de la matrice** : reprendre la moyenne de ligne. **Une moyenne sous 3 se justifie par écrit.**
 - **Règle de poids** (énoncé) : une option qui fait fuir un segment pèse lourd si ce segment est le cœur de la clientèle ; la retenir seulement si ce qu'elle rapporte ailleurs compense la confiance perdue.
 
-## Étape 4 : les seuils de rentabilité, à la place des « gains possibles »
+## Étape 4 : les repères de chiffre d'affaires, à la place des « gains possibles »
 
 Pour chaque option (et chaque surcoût d'une option obligatoire face à la moins chère) :
 
-**Seuil = coût trimestriel / panier moyen du segment visé = nombre d'achats en plus, par trimestre, pour que l'option se paie.**
+**Repère = coût trimestriel / panier moyen du segment visé = nombre d'achats en plus, par trimestre, pour que le chiffre d'affaires supplémentaire égale le coût de l'option.**
+
+**Ce repère n'est pas un point mort.** Le classement porte sur la marge, et une vente supplémentaire ne rapporte en marge qu'une partie de son prix. Le vrai point mort serait coût / (panier moyen × taux de marge contributive), donc plus élevé que le repère. Si le cas ne donne pas le taux de marge, l'écrire : « repère de chiffre d'affaires brut, le point mort en marge est plus élevé et inconnu faute de taux de marge ». Ne jamais présenter le repère comme le nombre d'achats qui « rentabilise » l'option.
 
 ```bash
 node scripts/portefeuilles.mjs menu.json --paniers "Segment A=50,Segment B=25"
 ```
 
-Exemple fictif : une option à 1 100 € par trimestre, sur un segment au panier de 50 €, doit provoquer 22 achats **incrémentaux** par trimestre ; sur un segment au panier de 25 €, 44. Écrire ce seuil dans la colonne « segments qui y gagnent ». Il rend la discussion vérifiable : au rapport du trimestre suivant, a-t-on vu ces achats en plus ?
+Exemple fictif : une option à 1 100 € par trimestre, sur un segment au panier de 50 €, doit provoquer au moins 22 achats **incrémentaux** par trimestre pour couvrir son coût en chiffre d'affaires ; sur un segment au panier de 25 €, 44. Écrire ce repère dans la colonne « segments qui y gagnent ». Il rend la discussion vérifiable : au rapport du trimestre suivant, a-t-on vu ces achats en plus ?
 
 - **Achats incrémentaux, pas attribués** : seulement ceux qui n'auraient pas eu lieu sans l'option (voir la leçon du groupe témoin dans le skill `aarrr-pression-marketing`).
-- **Les paniers abandonnés sont une valeur faciale.** « N paniers abandonnés × panier moyen » n'est pas du CA récupérable : le seuil se compare à une petite fraction de ces paniers, et seulement à ceux qui ne seraient pas revenus seuls.
+- **Les paniers abandonnés sont une valeur faciale.** « N paniers abandonnés × panier moyen » n'est pas du CA récupérable : le repère se compare à une petite fraction de ces paniers, et seulement à ceux qui ne seraient pas revenus seuls.
 - Le panier moyen se lit dans la synthèse par segment (cellule à citer).
 
 ## Étape 5 : retenir 2 ou 3 portefeuilles structurellement différents
 
-Pas trois variantes du même. Pour chacun : coût du trimestre, coût jusqu'à la fin, poids au classement, logique par segment, garde-fous, seuils de rentabilité.
+Pas trois variantes du même. Pour chacun : coût du trimestre, coût jusqu'à la fin, poids au classement, logique par segment, garde-fous, repères de chiffre d'affaires.
 
 **Pour chaque option retenue, écrire deux phrases** (sinon la ligne de la grille ne se défend pas) :
 
@@ -99,3 +101,7 @@ Pas trois variantes du même. Pour chacun : coût du trimestre, coût jusqu'à l
 - **Coûts certains, effets supposés.** Les coûts sont dans l'énoncé ; les effets par segment sont des hypothèses, à marquer comme telles.
 - **Se différencier.** Le portefeuille le moins cher ou le plus « évident » est aussi celui que choisiront les autres équipes et les IA génériques.
 - **Audit indépendant** : faire recalculer les totaux par une autre personne ou une autre IA, sans lui donner les vôtres.
+
+## Rédaction des textes à rendre
+
+Pas de tiret long dans les textes destinés au professeur. Utiliser les deux-points pour annoncer (« Portefeuille A : 5 000 € »), la virgule pour enchaîner (« avec garde-fou, soit 2 300 € ») et les parenthèses pour une incise. Le demi-tiret reste admis pour un intervalle (T1–T4).

@@ -28,7 +28,7 @@ L'énoncé autorise l'IA comme assistant, **à condition de documenter** : le pr
 
 | ID | Question posée à l'IA | Ce qu'elle a répondu (en bref) | Gardé | Modifié | Rejeté | Pourquoi |
 |---|---|---|---|---|---|---|
-| P-T1-03 | Recalculer le réachat par segment à partir de l'onglet Entonnoir. | Taux par segment, avec un taux mal rapporté. | Les trois taux corrects | Le quatrième, recalculé (cellule citée) | — | Vérifié cellule par cellule ; une erreur trouvée. |
+| P-T1-03 | Recalculer le réachat par segment à partir de l'onglet Entonnoir. | Taux par segment, avec un taux mal rapporté. | Les trois taux corrects | Le quatrième, recalculé (cellule citée) | Rien | Vérifié cellule par cellule ; une erreur trouvée. |
 
 Règles : un verbe par colonne, au moins une colonne « Modifié » ou « Rejeté » remplie quand c'est vrai. Un journal où tout est « gardé » laisse penser que l'IA a décidé.
 
@@ -56,3 +56,7 @@ Champs, dans cet ordre (gabarit prêt à copier : `references/gabarits.md`) :
 - [ ] Au moins une entrée montre un rejet ou une modification motivés.
 - [ ] Les prompts exacts sont en annexe, les sources ont une version.
 - [ ] Le journal est accessible au professeur (lien ouvert ou fichier joint).
+
+## Rédaction des textes à rendre
+
+Pas de tiret long dans les textes destinés au professeur. Utiliser les deux-points pour annoncer (« Portefeuille A : 5 000 € »), la virgule pour enchaîner (« avec garde-fou, soit 2 300 € ») et les parenthèses pour une incise. Le demi-tiret reste admis pour un intervalle (T1–T4).

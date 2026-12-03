@@ -3,7 +3,7 @@
 // Usage : node portefeuilles.mjs menu.json [--csv sortie.csv] [--top 15]
 //           [--exiger "Décision=Option"]... [--exclure "Nom d'option ou de décision"]...
 //           [--recurrence oui|non] [--valeur-clientele oui|non]
-//           [--paniers "Segment A=50,Segment B=25"]   seuils de rentabilité en achats par trimestre
+//           [--paniers "Segment A=50,Segment B=25"]   repères de CA brut en achats par trimestre
 // Ne classe pas par rentabilité : les effets des options sont inconnus. Tri par coût.
 // Licence MIT. Aucune dépendance.
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -76,11 +76,11 @@ legaux.slice(0, top).forEach((p, i) => {
 });
 if (legaux.length > top) console.log(`\n… ${legaux.length - top} autres. Utiliser --csv pour tout exporter, --exiger / --exclure pour filtrer.`);
 
-// Seuils de rentabilité par option : achats EN PLUS par trimestre pour couvrir le coût = coût / panier moyen.
+// Repères de CA brut par option : achats EN PLUS par trimestre pour que le CA supplémentaire égale le coût = coût / panier moyen.
 if (paniers.length) {
   console.log('');
-  console.log("## Seuils de rentabilité (achats incrémentaux à obtenir chaque trimestre)");
-  console.log("Seuil = coût trimestriel / panier moyen du segment, arrondi au supérieur. Ce sont des achats qui n'auraient pas eu lieu sans l'option : à comparer aux ventes incrémentales (groupe témoin), jamais au CA attribué ni à la valeur faciale des paniers abandonnés.");
+  console.log("## Repères de chiffre d'affaires brut (achats incrémentaux à obtenir chaque trimestre)");
+  console.log("Repère = coût trimestriel / panier moyen du segment, arrondi au supérieur. Ce n'est pas un point mort : la marge d'une vente est inférieure à son prix, le point mort en marge est donc plus élevé (il exige un taux de marge, rarement fourni). Ce sont des achats qui n'auraient pas eu lieu sans l'option : à comparer aux ventes incrémentales (groupe témoin), jamais au CA attribué ni à la valeur faciale des paniers abandonnés.");
   console.log('');
   console.log(`| Option | Coût / trimestre | ${paniers.map(([k, v]) => `${k} (panier ${v} €)`).join(' | ')} |`);
   console.log(`|---|---:|${paniers.map(() => '---:').join('|')}|`);

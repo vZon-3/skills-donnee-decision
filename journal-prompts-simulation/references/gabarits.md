@@ -7,7 +7,7 @@
 |---|---|---|---|---|---|---|
 | P-T<n>-01 | | | | | | |
 | P-T<n>-02 | | | | | | |
-| Usages mineurs | reformulation, orthographe | — | — | — | — | sans influence sur les choix |
+| Usages mineurs | reformulation, orthographe | sans objet | sans objet | sans objet | sans objet | sans influence sur les choix |
 ```
 
 ## 2. Version technique (annexe, une fiche par prompt)
@@ -18,7 +18,7 @@
 - **Date et heure** : AAAA-MM-JJ HH:MM
 - **Trimestre** : T<n>
 - **Question** : <ce que l'équipe cherchait à savoir>
-- **ID du débat** : <si la réponse répond à une autre entrée, sinon —>
+- **ID du débat** : <si la réponse répond à une autre entrée, sinon : aucun>
 - **Plateforme** : <Claude.ai / Claude Code / ChatGPT / Codex / ...>
 - **Modèle et version** : <tel qu'affiché, ou « non exposé »>
 - **Agent ou rôle** : <extracteur, calculateur, contradicteur, auditeur, synthèse...>

@@ -76,3 +76,7 @@ Lancer `--comparer` avec le fichier du trimestre précédent pour la décomposit
 ## Lire la décomposition portée / conversion
 
 Achats = visiteurs × taux de passage successifs, donc ln(achats A / achats B) = ln(visiteurs A / B) + somme des ln(taux A / taux B). La colonne « part de l'écart » répartit l'écart total entre ces termes ; la somme fait 100 %. Quand l'écart total est petit, les parts peuvent dépasser 100 % ou être négatives : deux facteurs se compensent. Exemple fictif : A a 5 % de visiteurs en moins mais convertit 3 % mieux de la fiche au panier ; l'écart d'achats vient de la portée, et la conversion le réduit.
+
+## Rédaction des textes à rendre
+
+Pas de tiret long dans les textes destinés au professeur. Utiliser les deux-points pour annoncer (« Portefeuille A : 5 000 € »), la virgule pour enchaîner (« avec garde-fou, soit 2 300 € ») et les parenthèses pour une incise. Le demi-tiret reste admis pour un intervalle (T1–T4).

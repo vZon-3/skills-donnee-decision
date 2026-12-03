@@ -62,7 +62,7 @@ Leçon du groupe témoin (cas « L'email qui marchait trop bien ») : un outil d
 - **Coûts cachés** : une remise offerte à un client qui aurait acheté sans elle détruit de la marge ; la pression fait monter le désabonnement et baisser la confiance au trimestre suivant.
 - **Conséquence pour les décisions** : face à une option de relance ou de scénario, demander « combien de ces ventes auraient eu lieu sans elle ? ». Un segment qui convertit déjà bien (fort taux ajout → achat) a peu à gagner d'une relance.
 - **Les paniers abandonnés sont une valeur faciale, pas un gain possible.** « Paniers abandonnés × panier moyen » donne un montant impressionnant, mais la plupart de ces clients ne reviendront pas, et une partie de ceux qui reviennent l'auraient fait sans relance. Ne jamais l'écrire comme CA récupérable.
-- **Comparer le seuil de rentabilité aux seules ventes incrémentales.** Seuil = coût trimestriel de l'option / panier moyen du segment = nombre d'achats **en plus, qui n'auraient pas eu lieu sans l'option**, à obtenir chaque trimestre. Exemple fictif : une relance à 1 000 € par trimestre, sur un segment au panier de 40 €, doit provoquer 25 achats incrémentaux par trimestre ; si le segment abandonne 1 000 paniers, cela fait 2,5 % des paniers ramenés **en plus de ceux qui reviennent seuls**. Le calcul détaillé est dans le skill `grille-options-trimestre`.
+- **Comparer le repère de chiffre d'affaires aux seules ventes incrémentales.** Repère = coût trimestriel de l'option / panier moyen du segment = nombre d'achats **en plus, qui n'auraient pas eu lieu sans l'option**, pour que le CA supplémentaire égale le coût (le point mort en marge est plus élevé). Exemple fictif : une relance à 1 000 € par trimestre, sur un segment au panier de 40 €, doit provoquer 25 achats incrémentaux par trimestre ; si le segment abandonne 1 000 paniers, cela fait 2,5 % des paniers ramenés **en plus de ceux qui reviennent seuls**. Le calcul détaillé est dans le skill `grille-options-trimestre`.
 - **Si le menu propose un groupe témoin ou une mesure**, c'est une option qui achète de l'information : elle vaut d'autant plus que les trimestres restants sont nombreux.
 
 ## Pièges
@@ -72,3 +72,7 @@ Leçon du groupe témoin (cas « L'email qui marchait trop bien ») : un outil d
 - Ajouter des scénarios sans recompter la **pression cumulée**.
 - Lire une hausse de ventes après une option comme son effet : sans groupe témoin, c'est une **corrélation**.
 - Inventer l'effet chiffré d'une option : il est inconnu. Écrire « hypothèse » et ce qui la réfuterait.
+
+## Rédaction des textes à rendre
+
+Pas de tiret long dans les textes destinés au professeur. Utiliser les deux-points pour annoncer (« Portefeuille A : 5 000 € »), la virgule pour enchaîner (« avec garde-fou, soit 2 300 € ») et les parenthèses pour une incise. Le demi-tiret reste admis pour un intervalle (T1–T4).
