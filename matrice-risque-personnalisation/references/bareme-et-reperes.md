@@ -57,6 +57,10 @@ Une note de 1 ou 2 doit nommer au moins un frein. Une note de 4 ou 5 dit quel é
 
 - **Règlement sur les services numériques (DSA, règlement (UE) 2022/2065), art. 26, § 3** : les plateformes en ligne ne peuvent pas présenter de publicité fondée sur un profilage utilisant des données sensibles de l'art. 9 RGPD. Utile pour les ciblages par centres d'intérêt intimes (santé, vie familiale).
 - **Directive 2011/83/UE modifiée par la directive « Omnibus » (UE) 2019/2161, art. 6, § 1, point e bis** : informer le consommateur quand le prix a été personnalisé sur la base d'une prise de décision automatisée. Utile pour le prix dynamique individuel.
+- **Code de la consommation, art. L111-7-2** : informer sur l'existence et les modalités du contrôle des avis en ligne. La directive « Omnibus » ajoute aux pratiques trompeuses le fait de présenter des avis comme authentiques sans vérification, ou de les falsifier. Utile pour les avis filtrés.
+- **Code de la consommation, art. L215-1-1** (loi du 16 août 2022, « résiliation en trois clics ») : un contrat conclu en ligne doit pouvoir être résilié en ligne. Utile pour un abonnement à résiliation par courrier.
+- **Code de la consommation, art. L112-1-1** : une annonce de réduction de prix se calcule à partir du prix le plus bas pratiqué dans les 30 jours précédents. Utile pour les ventes flash.
+- **Rapport de marché du professeur, rubrique « Ce que le marché a relevé »** : c'est la source qui dit ce que la simulation sanctionne, avec le principe et le segment concernés. Le lire à chaque trimestre et reporter ses remarques dans la matrice.
 
 ## 4. Pièges fréquents par type d'option
 
@@ -71,3 +75,13 @@ Une note de 1 ou 2 doit nommer au moins un frein. Une note de 4 ou 5 dit quel é
 | Cases pré-cochées | Transparence, contrôle | pas un consentement valide (considérant 32, *Planet49*) | consentement explicite |
 | Collecte maximale, données achetées | Transparence, ouverture | données captées, minimisation (art. 5) | consentement explicite, durée courte |
 | Pression marketing élevée | Contrôle | réactance, désabonnement | plafond de contacts, centre de préférences |
+| Fenêtre d'inscription dès l'arrivée sur le site | Contrôle | sollicitation avant toute relation, réactance | inscription proposée après un premier achat ou un premier conseil |
+| Remise sur la première commande | Ouverture (faible risque) | attire les chasseurs de promotions, peu les autres ; peut dévaloriser la marque | remise ciblée sur le segment qui l'attend |
+| Abonnement à résiliation compliquée (par courrier) | Contrôle | sortir coûte cher : c'est le 1 du barème | résiliation en ligne, aussi simple que la souscription |
+| Avis clients filtrés (seulement 4 et 5 étoiles) | Transparence | l'avis ne reflète plus l'expérience réelle ; le client se sent trompé s'il le découvre | publier tous les avis, dire comment ils sont contrôlés |
+| Hausse de prix | Explication | « pourquoi plus cher ? » | dire ce que le prix finance |
+| Fichier de contacts achetés | Transparence, contrôle | le contact n'a jamais consenti ; relevé par le marché en 2026-2027 | recruter des inscrits avec consentement (jeu-concours, newsletter) |
+| Agent IA autonome sans validation humaine | Recours humain, explication | personne ne relit ce qui part ; erreur sans responsable | IA qui propose, humain qui valide |
+| Relances jusqu'au rachat | Contrôle | insistance sans fin, réactance | une relance, ou deux tentatives puis arrêt |
+| Communication « marque responsable » sans preuve | Transparence | une allégation vaut ce que valent les actes ; risque d'*ethics-washing* | rapport de transparence, preuve envoyée au client |
+| Promotion large sur tout le site | Ouverture (faible risque) | effet incrémental faible, habitue à attendre la promotion | opération sans remise (édition limitée, vitrine) |

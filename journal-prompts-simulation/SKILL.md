@@ -1,6 +1,6 @@
 ---
 name: journal-prompts-simulation
-description: Documente chaque prompt envoyé à une IA (Claude, ChatGPT, Codex, Gemini, Copilot...) qui a influencé une analyse ou une décision, au format exigé par le cours et le business game « De la donnée à la décision », avec le prompt exact, la réponse, ce qui a été gardé, modifié ou rejeté, et pourquoi. Produit une version courte pour la fiche de décision et une version technique (modèle, sources, empreinte SHA-256, tests indépendants). À utiliser dès qu'on parle de journal des prompts, de documenter l'usage de l'IA, de préparer la partie 4 de la fiche de décision, ou juste après qu'une réponse d'IA a été utilisée pour la matrice, la grille ou un choix.
+description: Documente chaque prompt envoyé à une IA qui a influencé une analyse ou une décision du business game « De la donnée à la décision » (prompt, réponse, gardé, modifié, rejeté, pourquoi), en version courte, rendue et technique. À utiliser dès qu'une réponse d'IA sert la matrice, la grille ou un choix, ou pour préparer le journal à rendre.
 license: MIT
 ---
 
@@ -38,22 +38,15 @@ Dans le document remis au professeur, chaque entrée présente la **consigne ref
 
 Pour chaque entrée : « Consigne de travail reformulée : … », puis « Réponse obtenue : … » et « Notre traitement : ce qui a été retenu, modifié ou rejeté, et pourquoi ». Les prompts exacts restent dans les documents de travail de l'équipe, disponibles si le professeur les demande.
 
-## Version technique (annexe, une fiche par prompt)
+Version technique (une fiche par prompt, avec modèle, sources, SHA-256 et tests indépendants) : gabarit dans `references/gabarits.md`, champs expliqués dans `references/bonnes-pratiques.md`.
 
-Champs, dans cet ordre (gabarit prêt à copier : `references/gabarits.md`) :
+## Cinq règles que le cours valorise (détail : `references/bonnes-pratiques.md`)
 
-`ID · date et heure · trimestre · question · ID du débat · plateforme · modèle et version · agent ou rôle · prompt exact · paramètres disponibles · sources (version, SHA-256) · format demandé · réponse ou lien · tests indépendants · gardé · modifié · rejeté · motif · destination (matrice, grille, fiche, officiel)`
-
-- **Tests indépendants** : ce qui a été vérifié sans l'IA (recalcul, relecture de l'énoncé, autre IA à l'aveugle). C'est la colonne qui rapporte le plus de confiance.
-- **Destination** : où la réponse a atterri. Si nulle part, le dire.
-
-## Bonnes pratiques que le cours valorise
-
-- **Peu de mots, beaucoup de contexte** : fournir les fichiers et l'énoncé plutôt que d'écrire un long prompt.
-- **Ne jamais demander directement « quelles décisions prendre ? »** Le professeur a constaté que l'IA se trompe alors lourdement. Demander une lecture de données, une objection, un recalcul.
-- **Une réponse indépendante d'abord, la confrontation ensuite** : si plusieurs IA ou membres travaillent, chacun répond seul avant de lire les autres, sinon tout le monde converge vers la même réponse moyenne.
-- **Noter les erreurs de l'IA** : une hallucination repérée et rejetée montre l'esprit critique attendu.
-- **Ne pas coller de données clients individuelles** dans une IA en ligne sans nécessité ; préférer des agrégats.
+- Peu de mots, beaucoup de contexte ; ne jamais demander « quelles décisions prendre ? ».
+- Une réponse indépendante d'abord, la confrontation ensuite ; « changer de conseiller ».
+- Vérifier toute affirmation d'IA sur les règles du jeu dans le document source, et noter ses erreurs.
+- Pas de données clients individuelles dans une IA en ligne : des agrégats.
+- La pensée critique ne se délègue pas : le journal montre qui a tranché, sur quel argument.
 
 ## Contrôle avant rendu
 
@@ -63,6 +56,4 @@ Champs, dans cet ordre (gabarit prêt à copier : `references/gabarits.md`) :
 - [ ] La version rendue annonce des consignes reformulées ; les prompts exacts sont conservés dans les documents de travail, les sources ont une version.
 - [ ] Le journal est accessible au professeur (lien ouvert ou fichier joint).
 
-## Rédaction des textes à rendre
-
-Pas de tiret long dans les textes destinés au professeur. Utiliser les deux-points pour annoncer (« Portefeuille A : 5 000 € »), la virgule pour enchaîner (« avec garde-fou, soit 2 300 € ») et les parenthèses pour une incise. Le demi-tiret reste admis pour un intervalle (T1–T4).
+Rédaction : pas de tiret long dans les textes rendus (deux-points, virgule ou parenthèses).

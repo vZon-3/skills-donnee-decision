@@ -1,0 +1,24 @@
+{
+  "source": "Exemple FICTIF qui reproduit la structure d'une fiche par segment (décisions × segments, coût par segment, cumul « A+B »). Les libellés et les coûts ne sont pas ceux du cours : recopier ceux de votre fiche Excel, avec la référence.",
+  "trimestre": 3,
+  "trimestresTotal": 4,
+  "enveloppe": 4000,
+  "decisionsPassees": 9800,
+  "cumulAutorise": true,
+  "caseVideAutorisee": true,
+  "segments": ["Segment A", "Segment B", "Segment C", "Segment D"],
+  "decisions": [
+    { "code": "dec1", "nom": "Décision 1 (ex. liste d'envoi)", "options": {
+      "A": { "nom": "option sobre", "cout": 50 },
+      "B": { "nom": "option intermédiaire", "cout": 150 },
+      "C": { "nom": "option agressive", "cout": 250 } } },
+    { "code": "dec2", "nom": "Décision 2 (ex. pression marketing)", "options": {
+      "A": { "nom": "option sobre", "cout": 50 },
+      "B": { "nom": "option intermédiaire", "cout": 100 },
+      "C": { "nom": "option qui laisse le choix au client", "cout": 250 } } },
+    { "code": "dec3", "nom": "Décision 3 (ex. scénario post-achat)", "options": {
+      "A": { "nom": "option transactionnelle", "cout": 50 },
+      "B": { "nom": "option promotionnelle", "cout": 100 },
+      "C": { "nom": "option de conseil", "cout": 200 } } }
+  ]
+}

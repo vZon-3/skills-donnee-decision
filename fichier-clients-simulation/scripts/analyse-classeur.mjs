@@ -2,7 +2,10 @@
 // analyse-classeur.mjs : lit un classeur de départ (ou de trimestre) du business game
 // « De la donnée à la décision » et produit un diagnostic par segment, sourcé cellule par cellule.
 //
-// Usage : node analyse-classeur.mjs <fichier.xlsx> [--json] [--ca-attendu 100000]
+// Usage : node analyse-classeur.mjs <fichier.xlsx> [--json] [--ca-attendu 100000] [--comparer autre.xlsx]
+//           [--conservation-jours 183,730] [--inclure-perdus] [--sections entonnoir,trajectoire,...]
+// Fichiers de trimestre : les clients au statut « Perdu » sont exclus du profil (sauf --inclure-perdus),
+// la confiance lue est celle « après », et les onglets Historique et Décisions sont analysés.
 //
 // Aucune dépendance npm : le .xlsx est un zip, lu avec zlib (fourni par node), puis le XML
 // des feuilles est parsé avec des expressions régulières. Le script n'affiche jamais de ligne
@@ -146,7 +149,10 @@ function analyser(chemin, caAttendu, conservations = [183, 730]) {
       cols[k] = Object.keys(entete).find((c) => motifs.some((m) => norm(entete[c]).includes(m)));
       if (!cols[k]) alertes.push(`Clients : colonne « ${k} » introuvable dans l'en-tête (ligne ${lEntete}).`);
     }
-    out.clients = { onglet: fC, ligneEntete: lEntete, colonnes: Object.fromEntries(Object.entries(cols).map(([k, c]) => [k, c ? `${c} (${entete[c]})` : null])) };
+    // Colonnes propres aux fichiers de trimestre (absentes du fichier de départ) : pas d'alerte si elles manquent.
+    const optionnelles = { statut: ['statut'], depuis: ['client depuis'], perduAu: ['perdu au'] };
+    for (const [k, motifs] of Object.entries(optionnelles)) cols[k] = Object.keys(entete).find((c) => motifs.some((m) => norm(entete[c]).includes(m)));
+    out.clients = { onglet: fC, ligneEntete: lEntete, colonnes: Object.fromEntries(Object.entries(cols).filter(([k, c]) => c || k in champs).map(([k, c]) => [k, c ? `${c} (${entete[c]})` : null])) };
 
     const lignes = Object.keys(g).map(Number).filter((r) => r > lEntete).sort((a, b) => a - b);
     const ids = new Map(); const qualite = { lignes: lignes.length, vides: {}, horsBornes: {}, doublons: 0, newsletterInconnues: 0 };
@@ -157,7 +163,7 @@ function analyser(chemin, caAttendu, conservations = [183, 730]) {
     for (const r of lignes) {
       const L = g[r]; const c = {};
       for (const k of Object.keys(cols)) c[k] = cols[k] ? L[cols[k]] : undefined;
-      for (const k of Object.keys(cols)) if (cols[k] && (c[k] === undefined || c[k] === '')) (qualite.vides[k] ??= []).push(`${cols[k]}${r}`);
+      for (const k of Object.keys(champs)) if (cols[k] && (c[k] === undefined || c[k] === '')) (qualite.vides[k] ??= []).push(`${cols[k]}${r}`);
       for (const k of num) if (cols[k] && c[k] !== undefined && c[k] !== '') {
         if (typeof c[k] !== 'number' || c[k] < bornes[k][0] || c[k] > bornes[k][1]) (qualite.horsBornes[k] ??= []).push(`${cols[k]}${r}`);
       }
@@ -167,6 +173,23 @@ function analyser(chemin, caAttendu, conservations = [183, 730]) {
       c.nl = ['oui', 'true', '1'].includes(nl);
       c.r = r;
       clients.push(c);
+    }
+    // Fichier de trimestre : les clients perdus restent dans la base avec le statut « Perdu ».
+    // Le profil par segment ne compte que les actifs (sauf --inclure-perdus) ; les flux sont rapportés à part.
+    const flux = {};
+    if (cols.statut) {
+      for (const c of clients) {
+        const F = (flux[c.segment ?? '(vide)'] ??= { actifs: 0, perdus: 0, perdusPar: {}, arrivees: {} });
+        const perdu = norm(c.statut) === 'perdu';
+        if (perdu) { F.perdus++; const q = c.perduAu || '?'; F.perdusPar[q] = (F.perdusPar[q] || 0) + 1; } else F.actifs++;
+        if (cols.depuis) { const q = c.depuis || '?'; F.arrivees[q] = (F.arrivees[q] || 0) + 1; }
+      }
+      out.flux = { colonneStatut: `${fC}!${cols.statut}`, colonneDepuis: cols.depuis ? `${fC}!${cols.depuis}` : null, parSegment: flux, perdusInclus: inclurePerdus };
+      if (!inclurePerdus) {
+        const n = clients.length;
+        for (let i = clients.length - 1; i >= 0; i--) if (norm(clients[i].statut) === 'perdu') clients.splice(i, 1);
+        out.flux.lignesExclues = n - clients.length;
+      }
     }
     for (const k of Object.keys(qualite.vides)) alertes.push(`Clients : ${qualite.vides[k].length} valeur(s) vide(s) pour « ${k} » (ex. ${qualite.vides[k].slice(0, 3).join(', ')}).`);
     for (const k of Object.keys(qualite.horsBornes)) alertes.push(`Clients : ${qualite.horsBornes[k].length} valeur(s) hors bornes ou non numériques pour « ${k} » (ex. ${qualite.horsBornes[k].slice(0, 3).join(', ')}).`);
@@ -299,17 +322,23 @@ function analyser(chemin, caAttendu, conservations = [183, 730]) {
     const lEnt = rows.find((r) => norm(g[r].A) === 'segment');
     const ent = g[lEnt];
     const trouve = (...m) => Object.keys(ent).find((c) => m.some((x) => norm(ent[c]).includes(x)));
-    const cCA = trouve("chiffre d'affaires", 'ca '), cPdm = trouve('part de marche'), cConf = trouve('confiance'), cAch = trouve('achats'), cPan = trouve('panier'), cRea = trouve('reachat'), cDes = trouve('desabonnement');
+    // Fichiers de trimestre : deux colonnes « Confiance avant » et « Confiance après ». La confiance du
+    // trimestre est celle d'après ; prendre la première colonne « confiance » lirait l'état précédent.
+    const cCA = trouve("chiffre d'affaires", 'ca '), cPdm = trouve('part de marche'), cConf = trouve('confiance apres') ?? trouve('confiance'), cConfAvant = trouve('confiance avant'), cAch = trouve('achats'), cPan = trouve('panier'), cRea = trouve('reachat'), cDes = trouve('desabonnement');
     const lignesS = rows.filter((r) => r > lEnt && g[r].A);
     const segs = lignesS.map((r) => ({
       segment: g[r].A, ligne: r,
       ca: g[r][cCA], refCa: `${cCA}${r}`, pdm: g[r][cPdm], refPdm: `${cPdm}${r}`, confiance: g[r][cConf], refConf: `${cConf}${r}`,
+      confianceAvant: cConfAvant && cConfAvant !== cConf ? g[r][cConfAvant] : undefined,
       achats: g[r][cAch], refAchats: `${cAch}${r}`, panier: g[r][cPan], refPanier: `${cPan}${r}`, reachat: g[r][cRea], desabonnement: cDes ? g[r][cDes] : undefined,
     }));
     const caTotal = segs.reduce((a, s) => a + (typeof s.ca === 'number' ? s.ca : 0), 0);
     const pdmTotal = segs.reduce((a, s) => a + (typeof s.pdm === 'number' ? s.pdm : 0), 0);
     const plageCa = `${fS}!${cCA}${lignesS[0]}:${cCA}${lignesS.at(-1)}`;
-    if (caAttendu && Math.abs(caTotal - caAttendu) > 0.5) alertes.push(`Synthèse : CA total ${plageCa} = ${fr0(caTotal)} € ≠ ${fr0(caAttendu)} € annoncés par l'énoncé (écart ${fr0(caTotal - caAttendu)} €, soit ${fr(pct(caTotal - caAttendu, caAttendu), 2)} %). ${Math.abs(caTotal - caAttendu) / caAttendu < 0.01 ? 'Écart faible, arrondis probables' : 'Écart supérieur à 1 % : la composition de la clientèle compte, pas seulement les arrondis'}. À signaler dans la note, pas à corriger.`);
+    // Le CA de 100 000 € n'est annoncé que pour la situation de départ : un fichier de trimestre
+    // (avec un onglet Historique) n'est comparé que si --ca-attendu est donné explicitement.
+    const fichierTrimestre = !!trouverFeuille(feuilles, 'historique');
+    if (caAttendu && (!fichierTrimestre || caExplicite) && Math.abs(caTotal - caAttendu) > 0.5) alertes.push(`Synthèse : CA total ${plageCa} = ${fr0(caTotal)} € ≠ ${fr0(caAttendu)} € annoncés par l'énoncé (écart ${fr0(caTotal - caAttendu)} €, soit ${fr(pct(caTotal - caAttendu, caAttendu), 2)} %). ${Math.abs(caTotal - caAttendu) / caAttendu < 0.01 ? 'Écart faible, arrondis probables' : 'Écart supérieur à 1 % : la composition de la clientèle compte, pas seulement les arrondis'}. À signaler dans la note, pas à corriger.`);
     // Cohérence CA ≈ achats × panier
     for (const s of segs) if ([s.ca, s.achats, s.panier].every((x) => typeof x === 'number')) {
       const prod = s.achats * s.panier; const e = pct(s.ca - prod, s.ca);
@@ -336,6 +365,69 @@ function analyser(chemin, caAttendu, conservations = [183, 730]) {
     if (tailles.length > 1 && (Math.max(...tailles) - Math.min(...tailles)) / moy(tailles) > 0.03) alertes.push(`Synthèse : la taille implicite des segments (CA / part de marché) varie de ${fr0(Math.min(...tailles))} € à ${fr0(Math.max(...tailles))} €. Vérifier si les segments ont grandi ou rétréci, ou si la part de marché est arrondie.`);
     out.synthese = { onglet: fS, segments: segs, caTotal, plageCa, pdmTotal: r1(pdmTotal), plagePdm: `${fS}!${cPdm}${lignesS[0]}:${cPdm}${lignesS.at(-1)}` };
     if (pdmTotal < 99.5) out.synthese.notePdm = `La somme des parts de marché vaut ${fr(pdmTotal)} % : la synthèse donne la part de CETTE entreprise dans chaque segment du marché, le reste appartient aux concurrents.`;
+  }
+
+  // --- 4e. Historique (fichiers de trimestre) : trajectoire, score, accumulation de la confiance ---
+  const fH = trouverFeuille(feuilles, 'historique');
+  if (fH) {
+    const g = grille(feuilles[fH]);
+    const rows = Object.keys(g).map(Number).sort((a, b) => a - b);
+    const lEnt = rows.find((r) => norm(g[r].A) === 'trimestre');
+    if (lEnt) {
+      const ent = g[lEnt];
+      const c = (m) => Object.keys(ent).find((k) => norm(ent[k]).includes(m));
+      const cMarge = c('marge du trimestre'), cCumul = c('marge cumulee'), cCout = c('cout des decisions'), cConfMoy = c('confiance moyenne'), cScore = c('score'), cBonus = c('bonus');
+      const cConfSeg = Object.keys(ent).filter((k) => norm(ent[k]).startsWith('confiance ') && k !== cConfMoy).map((k) => ({ k, seg: String(ent[k]).replace(/^Confiance\s+/i, '') }));
+      const lignesH = rows.filter((r) => r > lEnt && g[r].A);
+      const trimestres = lignesH.map((r) => {
+        const L = g[r];
+        const conf = Object.fromEntries(cConfSeg.map(({ k, seg }) => [seg, L[k]]));
+        // La colonne « Confiance moyenne » est arrondie à l'unité ; les rapports calculent le score avec la
+        // moyenne exacte des segments (ex. 83,25). On la recalcule pour retrouver le score des rapports.
+        const vals = Object.values(conf).filter((v) => typeof v === 'number');
+        const confMoyExacte = vals.length ? vals.reduce((x, y) => x + y, 0) / vals.length : L[cConfMoy];
+        // Formule annoncée dans les rapports à partir du T3 : score = marge cumulée + 5 000 € par point
+        // de confiance moyenne au-dessus de 70 (moins 5 000 € par point en dessous).
+        const scoreFormule = typeof L[cCumul] === 'number' && Number.isFinite(confMoyExacte) ? L[cCumul] + 5000 * (confMoyExacte - 70) : NaN;
+        return { trimestre: L.A, ligne: r, marge: L[cMarge], cumul: L[cCumul], cout: L[cCout], confianceMoyenne: L[cConfMoy], confianceMoyenneExacte: r2(confMoyExacte), confiance: conf, score: cScore ? L[cScore] : undefined, bonus: cBonus ? L[cBonus] : undefined, scoreFormule };
+      });
+      // Hausse de confiance par segment d'un trimestre à l'autre, et différence avec la hausse précédente.
+      // Une hausse qui se répète sans nouvelle décision sur le segment suggère que les effets s'accumulent.
+      const deltas = trimestres.slice(1).map((t, i) => ({ trimestre: t.trimestre, hausse: Object.fromEntries(Object.keys(t.confiance).map((s) => [s, t.confiance[s] - trimestres[i].confiance[s]])) }));
+      out.historique = { onglet: fH, trimestres, deltas, refs: { cout: cCout, confMoy: cConfMoy, cumul: cCumul } };
+    }
+  }
+
+  // --- 4f. Décisions (fichiers de trimestre) : coût par trimestre de décision, contrôle de récurrence ---
+  const fD = trouverFeuille(feuilles, 'decision');
+  if (fD) {
+    const g = grille(feuilles[fD]);
+    const rows = Object.keys(g).map(Number).sort((a, b) => a - b);
+    const lEnt = rows.find((r) => norm(g[r].A).startsWith('trimestre'));
+    if (lEnt) {
+      const ent = g[lEnt];
+      const cCout = Object.keys(ent).find((k) => norm(ent[k]).startsWith('cout'));
+      const cSeg = Object.keys(ent).find((k) => norm(ent[k]) === 'segment');
+      const parTrim = {};
+      for (const r of rows.filter((r) => r > lEnt && g[r].A)) {
+        const q = g[r].A; const P = (parTrim[q] ??= { cout: 0, lignes: 0, segments: {} });
+        if (typeof g[r][cCout] === 'number') P.cout += g[r][cCout];
+        P.lignes++;
+        if (cSeg) { const s = g[r][cSeg] ?? '?'; P.segments[s] = (P.segments[s] || 0) + (typeof g[r][cCout] === 'number' ? g[r][cCout] : 0); }
+      }
+      out.decisions = { onglet: fD, parTrimestre: parTrim, colonneCout: `${fD}!${cCout}` };
+      // Contrôle : le coût des décisions de l'Historique doit égaler la somme des décisions prises jusque-là
+      // (chaque décision reste active et coûte à chaque trimestre).
+      if (out.historique) {
+        let cumul = 0;
+        const noms = Object.keys(parTrim);
+        out.historique.trimestres.forEach((t, i) => {
+          if (noms[i]) cumul += parTrim[noms[i]].cout;
+          t.coutAttenduRecurrent = noms[i] ? cumul : undefined;
+          if (noms[i] && typeof t.cout === 'number' && t.cout !== cumul) alertes.push(`Historique : coût des décisions ${fH}!${out.historique.refs.cout}${t.ligne} = ${fr0(t.cout)} € mais la somme des décisions des trimestres 1 à ${i + 1} (onglet ${fD}) vaut ${fr0(cumul)} €. La règle « chaque décision coûte à chaque trimestre » ne se vérifie pas ici : à signaler.`);
+        });
+      }
+    }
   }
   return out;
 }
@@ -369,7 +461,7 @@ function comparer(a, b) {
 }
 
 function renduComparaison(a, b, comp) {
-  const L = ['', `## 6. Comparaison : ${a.fichier} (A) face à ${b.fichier} (B)`, ''];
+  const L = ['', `## 8. Comparaison : ${a.fichier} (A) face à ${b.fichier} (B)`, ''];
   L.push("Achats = visiteurs × taux de passage successifs. L'écart d'achats se décompose donc en un effet de **portée** (A attire plus ou moins de visiteurs) et des effets de **conversion** (A transforme mieux ou moins bien). La colonne « part de l'écart » répartit l'écart en logarithme : la somme fait 100 %, une part négative joue en sens inverse de l'écart total.", '');
   for (const c of comp) {
     L.push(`### ${c.segment} : ${c.achatsA} achats pour A contre ${c.achatsB} pour B (${c.ecartAchatsPct > 0 ? '+' : ''}${fr(c.ecartAchatsPct)} %)`, '');
@@ -410,7 +502,14 @@ function rendu(o) {
     L.push(`| Segment | ${o.conservations.map((j) => `inactifs depuis plus de ${j} j`).join(' | ')} |`, `|---|${o.conservations.map(() => '---:').join('|')}|`);
     for (const s of o.segments) L.push(`| ${s.segment} | ${o.conservations.map((j) => `${fr(s.inactifsAuDela[j].part)} % (${s.inactifsAuDela[j].n})`).join(' | ')} |`);
     L.push('', "Lecture : si cette part est forte pour le segment cœur, écrire le conflit entre la durée de conservation choisie et l'usage de l'historique, et dire comment l'équipe le traite (données déclarées par le client, durée plus longue justifiée, ou renoncement à l'option).");
-
+    if (o.flux) {
+      L.push('', '### Clients actifs, perdus et nouveaux (fichier de trimestre)', '');
+      L.push(o.flux.perdusInclus ? `Le profil ci-dessus **inclut** les clients perdus (option --inclure-perdus).` : `Le profil ci-dessus ne compte que les clients **actifs** : ${o.flux.lignesExclues} ligne(s) au statut « Perdu » sont exclues (${o.flux.colonneStatut}). Les perdus restent dans la base mais ne sont plus des clients.`, '');
+      const arr = [...new Set(Object.values(o.flux.parSegment).flatMap((f) => Object.keys(f.arrivees)))];
+      L.push(`| Segment | Actifs | Perdus | ${arr.map((q) => `Arrivés : ${q}`).join(' | ')} |`, `|---|---:|---:|${arr.map(() => '---:').join('|')}|`);
+      for (const [s, f] of Object.entries(o.flux.parSegment)) L.push(`| ${s} | ${f.actifs} | ${f.perdus} | ${arr.map((q) => f.arrivees[q] ?? 0).join(' | ')} |`);
+      L.push('', 'Lecture : les nouveaux clients d\'un trimestre mesurent l\'acquisition ; les perdus mesurent la rétention. Un segment qui recrute mais perd autant ne grandit pas.');
+    }
   }
   if (o.entonnoir) {
     const segs = Object.keys(o.entonnoir.taux[0]?.valeurs || {});
@@ -423,10 +522,30 @@ function rendu(o) {
   if (o.synthese) {
     L.push('', `## 4. Synthèse par segment (onglet ${o.synthese.onglet})`, '');
     L.push('| Segment | Part de marché (%) | Confiance | CA (€) | Taille implicite du segment (CA / part) | Achats | Panier (€) | Achats × panier (€) | Écart CA (%) |', '|---|---:|---:|---:|---:|---:|---:|---:|---:|');
-    for (const s of o.synthese.segments) L.push(`| ${s.segment} | ${fr(s.pdm)} (${s.refPdm}) | ${s.confiance} (${s.refConf}) | ${fr0(s.ca)} (${s.refCa}) | ${fr0(s.tailleSegment)} | ${s.achats} | ${fr(s.panier, 2)} | ${fr0(s.caRecalcule)} | ${fr(Math.abs(s.ecartCaPct) < 0.05 ? 0 : s.ecartCaPct)} |`);
+    for (const s of o.synthese.segments) L.push(`| ${s.segment} | ${fr(s.pdm)} (${s.refPdm}) | ${s.confiance}${typeof s.confianceAvant === 'number' ? ` (avant ${s.confianceAvant}, ${s.confiance - s.confianceAvant >= 0 ? '+' : ''}${s.confiance - s.confianceAvant})` : ''} (${s.refConf}) | ${fr0(s.ca)} (${s.refCa}) | ${fr0(s.tailleSegment)} | ${s.achats} | ${fr(s.panier, 2)} | ${fr0(s.caRecalcule)} | ${fr(Math.abs(s.ecartCaPct) < 0.05 ? 0 : s.ecartCaPct)} |`);
     L.push(`| **Total** | ${fr(o.synthese.pdmTotal)} | | ${fr0(o.synthese.caTotal)} (${o.synthese.plageCa}) | | | | | |`);
   }
-  L.push('', '## 5. À faire ensuite (méthode, pas décision)', '');
+  if (o.historique) {
+    const H = o.historique, segs = Object.keys(H.trimestres[0]?.confiance || {});
+    L.push('', `## 5. Trajectoire (onglet ${H.onglet})`, '');
+    L.push(`| Trimestre | Marge | Marge cumulée | Coût des décisions actives | Confiance moyenne | Score selon la formule | ${segs.map((s) => `Confiance ${s}`).join(' | ')} |`, `|---|---:|---:|---:|---:|---:|${segs.map(() => '---:').join('|')}|`);
+    for (const t of H.trimestres) L.push(`| ${t.trimestre} | ${fr0(t.marge)} | ${fr0(t.cumul)} | ${fr0(t.cout)}${t.coutAttenduRecurrent !== undefined ? (t.coutAttenduRecurrent === t.cout ? ' ✓' : ` (attendu ${fr0(t.coutAttenduRecurrent)})`) : ''} | ${t.confianceMoyenne}${t.confianceMoyenneExacte !== t.confianceMoyenne ? ` (exacte ${fr(t.confianceMoyenneExacte, 2)})` : ''} | ${fr0(t.scoreFormule)}${typeof t.score === 'number' && t.score !== t.scoreFormule && t.bonus ? ` (affiché ${fr0(t.score)})` : ''} | ${segs.map((s) => t.confiance[s]).join(' | ')} |`);
+    L.push('', "Score selon la formule = marge cumulée + 5 000 € × (confiance moyenne − 70), avec la moyenne exacte des segments (l'Historique arrondit la confiance moyenne, les rapports non). C'est la formule affichée dans les rapports à partir du T3 ; elle s'applique aussi aux trimestres où le bonus n'était pas encore montré. Un point de confiance moyenne vaut donc 5 000 € au classement ; avec quatre segments, un point sur un seul segment vaut environ 1 250 €. ✓ : le coût des décisions actives égale la somme des décisions prises depuis le T1 (récurrence vérifiée).");
+    if (H.deltas.length) {
+      L.push('', '### Hausse de confiance par segment, trimestre après trimestre', '');
+      L.push(`| Trimestre | ${segs.join(' | ')} |`, `|---|${segs.map(() => '---:').join('|')}|`);
+      for (const d of H.deltas) L.push(`| ${d.trimestre} | ${segs.map((s) => `${d.hausse[s] >= 0 ? '+' : ''}${d.hausse[s]}`).join(' | ')} |`);
+      L.push('', "Lecture (hypothèse, à vérifier sur les fichiers des concurrents) : si la hausse d'un trimestre égale à peu près celle du précédent plus quelque chose, les effets des décisions actives se répètent à chaque trimestre et ceux des nouvelles décisions s'y ajoutent. Un segment proche de 100 n'a plus de marge de progrès : le point de confiance s'y gagne ailleurs.");
+    }
+  }
+  if (o.decisions) {
+    const D = o.decisions;
+    L.push('', `## 6. Décisions actives (onglet ${D.onglet})`, '');
+    L.push('| Trimestre de la décision | Lignes | Coût par trimestre | Répartition par segment |', '|---|---:|---:|---|');
+    for (const [q, P] of Object.entries(D.parTrimestre)) L.push(`| ${q} | ${P.lignes} | ${fr0(P.cout)} | ${Object.entries(P.segments).map(([s, v]) => `${s} ${fr0(v)}`).join(' ; ')} |`);
+    L.push('', `Chaque décision reste active jusqu'à la fin et coûte à chaque trimestre (${D.colonneCout}).`);
+  }
+  L.push('', '## 7. À faire ensuite (méthode, pas décision)', '');
   L.push('- Séparer dans la note : *fait observé* (cellule citée), *calcul vérifié* (ce rapport), *hypothèse* (lecture), *recommandation provisoire*.');
   L.push('- Identifier le segment cœur (effectif, part de CA) et son étape la plus faible : c\'est là qu\'une option du trimestre peut rapporter.');
   L.push('- Ne jamais copier de ligne client individuelle hors de l\'équipe.');
@@ -435,10 +554,12 @@ function rendu(o) {
 
 // ---------- 6. CLI ----------
 const args = process.argv.slice(2);
-const avecValeur = ['--ca-attendu', '--comparer', '--conservation-jours'];
+const avecValeur = ['--ca-attendu', '--comparer', '--conservation-jours', '--sections'];
 const valeur = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : undefined; };
 const fichier = args.find((a, i) => !a.startsWith('--') && !avecValeur.includes(args[i - 1]));
-if (!fichier) { console.error('Usage : node analyse-classeur.mjs <fichier.xlsx> [--json] [--ca-attendu 100000] [--comparer autre.xlsx] [--conservation-jours 183,730]'); process.exit(1); }
+if (!fichier) { console.error('Usage : node analyse-classeur.mjs <fichier.xlsx> [--json] [--ca-attendu 100000] [--comparer autre.xlsx] [--conservation-jours 183,730] [--inclure-perdus] [--sections entonnoir,trajectoire]'); process.exit(1); }
+const caExplicite = !!valeur('--ca-attendu');
+const inclurePerdus = args.includes('--inclure-perdus');
 const caAttendu = valeur('--ca-attendu') ? +valeur('--ca-attendu') : 100000;
 const conservations = (valeur('--conservation-jours') ?? '183,730').split(',').map(Number).filter((x) => x > 0);
 try {
@@ -446,5 +567,18 @@ try {
   const fB = valeur('--comparer');
   let b = null;
   if (fB) { b = analyser(fB, caAttendu, conservations); o.comparaison = { avec: b.fichier, segments: comparer(o, b) }; }
-  console.log(args.includes('--json') ? JSON.stringify(o, null, 2) : rendu(o) + (b ? renduComparaison(o, b, o.comparaison.segments) : ''));
+  if (args.includes('--json')) console.log(JSON.stringify(o, null, 2));
+  else {
+    let md = rendu(o) + (b ? renduComparaison(o, b, o.comparaison.segments) : '');
+    // --sections qualite,profil,entonnoir,synthese,trajectoire,decisions,comparaison : n'imprime que ces
+    // parties (le rapport complet est long ; une IA n'a souvent besoin que d'une ou deux sections).
+    const voulues = valeur('--sections');
+    if (voulues) {
+      const num = { qualite: '1', profil: '2', entonnoir: '3', synthese: '4', trajectoire: '5', decisions: '6', comparaison: '8' };
+      const garder = new Set(voulues.split(',').map((x) => num[norm(x)]).filter(Boolean));
+      const [tete, ...parties] = md.split('\n## ');
+      md = [tete.split('\n')[0], ...parties.filter((p) => garder.has(p.split('.')[0])).map((p) => '## ' + p)].join('\n\n');
+    }
+    console.log(md);
+  }
 } catch (e) { console.error('Erreur : ' + e.message); process.exit(2); }

@@ -1,0 +1,5 @@
+{
+  "dec1": { "Segment A": "A+B", "Segment B": "A+B", "Segment C": "A", "Segment D": "" },
+  "dec2": { "Segment A": "C", "Segment B": "C", "Segment C": "B", "Segment D": "B" },
+  "dec3": { "Segment A": "A+C", "Segment B": "A+C", "Segment C": "A", "Segment D": "A+B" }
+}
